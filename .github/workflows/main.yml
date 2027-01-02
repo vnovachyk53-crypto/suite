@@ -73,7 +73,15 @@ jobs:
 
       - name: Rename APK
         run: |
-          mv "${{ steps.project.outputs.dir }}/app/build/outputs/apk/release/app-release.apk" NothingSuite-release.apk
+         RELEASE_DIR="${{ steps.project.outputs.dir }}/app/build/outputs/apk/release"
+         ls -la "$RELEASE_DIR"
+         APK_FILE=$(find "$RELEASE_DIR" -maxdepth 1 -name "*.apk" | head -n 1)
+         if [ -z "$APK_FILE" ]; then
+             echo "APK не знайдено в $RELEASE_DIR"
+             exit 1
+         fi
+         echo "Found APK: $APK_FILE"
+         mv "$APK_FILE" NothingSuite-release.apk
 
       - name: Upload NothingSuite-release.apk
         uses: actions/upload-artifact@v4
